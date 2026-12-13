@@ -1,0 +1,57 @@
+# Alembic migration evidence (fresh database file: evidence_migrate.db)
+# env: CRM_DATABASE_URL=sqlite+pysqlite:///./evidence_migrate.db
+
+== step 1/3 - upgrade head ==
+$ python -m alembic upgrade head
+rc=0
+
+== step 2/3 - downgrade base ==
+$ python -m alembic downgrade base
+rc=0
+
+== step 3/3 - upgrade head again ==
+$ python -m alembic upgrade head
+rc=0
+
+== current revision ==
+$ python -m alembic current
+0001_contract_change_log (head)
+rc=0
+
+== history ==
+$ python -m alembic history --verbose
+Rev: 0001_contract_change_log (head)
+Parent: <base>
+Path: C:\Users\36315\Documents\deepseek-harness\deliveries\clawhunt-2895\migrations\versions\0001_contract_and_change_log.py
+
+    contract tracked fields + shared change log
+    
+    Revision ID: 0001_contract_change_log
+    Revises:
+    Create Date: 2026-12-13 23:20:00.000000
+    
+    Creates:
+      * crm_contract       -- contract master data with the 15 tracked fields
+      * crm_change_log     -- shared enterprise change history rows for contracts
+                              (same table the other CRM objects write to)
+rc=0
+
+== drift check (models vs migrations) ==
+$ python -m alembic check
+No new upgrade operations detected.
+rc=0
+
+== schema on disk ==
+$ python -c "sqlite3 introspection"
+index ix_crm_change_log_object_seq
+index ix_crm_change_log_org_created
+index ix_crm_contract_org_id
+index ix_crm_contract_org_status
+table alembic_version
+table crm_change_log
+table crm_contract
+rc=0
+
+== row counts after re-upgrade ==
+crm_contract rows: 0
+crm_change_log rows: 0

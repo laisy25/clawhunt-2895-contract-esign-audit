@@ -1,0 +1,904 @@
+# HTTP demo transcript (real uvicorn server on 127.0.0.1:8123)
+# command: python scripts/http_demo.py http://127.0.0.1:8123
+# env: CRM_DATABASE_URL=sqlite+pysqlite:///./demo.db (migrated via alembic upgrade head)
+# rc=0
+# HTTP demo against http://127.0.0.1:8123  (fictional data only)
+
+### GET /healthz
+    <- 200 {"status":"ok"}
+
+### POST /api/crm/contracts
+    # 会员合同建单（初始文件 demo-v0.pdf）
+    -> {"contract_no": "HT-2026-DEMO-001", "amount_fen": 4500000, "party_a_name": "会员空间运营（虚构）有限公司", "party_a_uscc": "91110000DEMO0001XA", "party_b_name": "示例会员企业（虚构）有限公司", "party_b_uscc": "91310000DEMO0002YB", "start_date": "2026-01-01", "end_date": "2026-12-31", "status": "active", "file_key": "vault/contracts/demo-v0.pdf"}
+    <- 201
+    {
+  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "org_id": "11111111-2222-3333-4444-555555555555",
+  "site_id": null,
+  "contract_no": "HT-2026-DEMO-001",
+  "amount_fen": 4500000,
+  "party_a_name": "会员空间运营（虚构）有限公司",
+  "party_a_uscc": "91110000DEMO0001XA",
+  "party_b_name": "示例会员企业（虚构）有限公司",
+  "party_b_uscc": "91310000DEMO0002YB",
+  "sign_date": null,
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "status": "active",
+  "esign_status": "none",
+  "esign_flow_id": null,
+  "file_key": "vault/contracts/demo-v0.pdf",
+  "terminated_at": null,
+  "terminate_reason": null,
+  "esign_last_seq": null,
+  "rev": 1,
+  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_by": "u-sales-007",
+  "updated_at": "2026-12-13T15:30:52.453394Z",
+  "deleted_at": null,
+  "changed": true,
+  "history_id": "37ca7570-8b89-4848-8b09-61bbb1f05855",
+  "request_id": "4051255df98c4644a4bf6cafee376613"
+}
+
+### PATCH /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002
+    # file_key 第 1 次变更
+    -> {"file_key": "vault/contracts/demo-v1.pdf", "change_reason": "第 1 次用印版本回传"}
+    <- 200
+    {
+  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "org_id": "11111111-2222-3333-4444-555555555555",
+  "site_id": null,
+  "contract_no": "HT-2026-DEMO-001",
+  "amount_fen": 4500000,
+  "party_a_name": "会员空间运营（虚构）有限公司",
+  "party_a_uscc": "91110000DEMO0001XA",
+  "party_b_name": "示例会员企业（虚构）有限公司",
+  "party_b_uscc": "91310000DEMO0002YB",
+  "sign_date": null,
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "status": "active",
+  "esign_status": "none",
+  "esign_flow_id": null,
+  "file_key": "vault/contracts/demo-v1.pdf",
+  "terminated_at": null,
+  "terminate_reason": null,
+  "esign_last_seq": null,
+  "rev": 2,
+  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_by": "u-sales-007",
+  "updated_at": "2026-12-13T15:30:52.487406Z",
+  "deleted_at": null,
+  "changed": true,
+  "history_id": "d040c54f-3d6b-4a6a-b348-77249a6cdeee",
+  "request_id": "f45d79d78b61468aa90ea5c61ee6dd0f"
+}
+
+### PATCH /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002
+    # file_key 第 2 次变更
+    -> {"file_key": "vault/contracts/demo-v2.pdf", "change_reason": "第 2 次用印版本回传"}
+    <- 200
+    {
+  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "org_id": "11111111-2222-3333-4444-555555555555",
+  "site_id": null,
+  "contract_no": "HT-2026-DEMO-001",
+  "amount_fen": 4500000,
+  "party_a_name": "会员空间运营（虚构）有限公司",
+  "party_a_uscc": "91110000DEMO0001XA",
+  "party_b_name": "示例会员企业（虚构）有限公司",
+  "party_b_uscc": "91310000DEMO0002YB",
+  "sign_date": null,
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "status": "active",
+  "esign_status": "none",
+  "esign_flow_id": null,
+  "file_key": "vault/contracts/demo-v2.pdf",
+  "terminated_at": null,
+  "terminate_reason": null,
+  "esign_last_seq": null,
+  "rev": 3,
+  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_by": "u-sales-007",
+  "updated_at": "2026-12-13T15:30:52.495041Z",
+  "deleted_at": null,
+  "changed": true,
+  "history_id": "0f7e1cd6-f6e0-4746-91d9-b280626d471d",
+  "request_id": "b26a7212eee14779b16facdca17d0c2c"
+}
+
+### PATCH /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002
+    # file_key 第 3 次变更
+    -> {"file_key": "vault/contracts/demo-v3.pdf", "change_reason": "第 3 次用印版本回传"}
+    <- 200
+    {
+  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "org_id": "11111111-2222-3333-4444-555555555555",
+  "site_id": null,
+  "contract_no": "HT-2026-DEMO-001",
+  "amount_fen": 4500000,
+  "party_a_name": "会员空间运营（虚构）有限公司",
+  "party_a_uscc": "91110000DEMO0001XA",
+  "party_b_name": "示例会员企业（虚构）有限公司",
+  "party_b_uscc": "91310000DEMO0002YB",
+  "sign_date": null,
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "status": "active",
+  "esign_status": "none",
+  "esign_flow_id": null,
+  "file_key": "vault/contracts/demo-v3.pdf",
+  "terminated_at": null,
+  "terminate_reason": null,
+  "esign_last_seq": null,
+  "rev": 4,
+  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_by": "u-sales-007",
+  "updated_at": "2026-12-13T15:30:52.502456Z",
+  "deleted_at": null,
+  "changed": true,
+  "history_id": "877b87b0-6655-4ad4-ba37-953d028cea49",
+  "request_id": "22b99380d60846ee8c7c286ad65b767b"
+}
+
+### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/file-versions
+    # 文件版本：3 次变更 -> 3 个版本，仅最后一个 is_current=true
+    <- 200
+    [
+  {
+    "version": 1,
+    "file_key": "vault/contracts/demo-v1.pdf",
+    "uploaded_at": "2026-12-13T15:30:52.487444Z",
+    "uploaded_by": "u-sales-007",
+    "is_current": false
+  },
+  {
+    "version": 2,
+    "file_key": "vault/contracts/demo-v2.pdf",
+    "uploaded_at": "2026-12-13T15:30:52.495066Z",
+    "uploaded_by": "u-sales-007",
+    "is_current": false
+  },
+  {
+    "version": 3,
+    "file_key": "vault/contracts/demo-v3.pdf",
+    "uploaded_at": "2026-12-13T15:30:52.502484Z",
+    "uploaded_by": "u-sales-007",
+    "is_current": true
+  }
+]
+
+### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+    # 正常事件：已发送
+    -> {"event_id": "EV-DEMO-0001", "flow_id": "FLOW-DEMO-2026", "to_status": "sent", "seq": 1, "occurred_at": "2026-12-01T02:00:00Z"}
+    <- 200
+    {
+  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "event_id": "EV-DEMO-0001",
+  "flow_id": "FLOW-DEMO-2026",
+  "to_status": "sent",
+  "applied": true,
+  "ignored_reason": null,
+  "deduplicated": false,
+  "recorded": true,
+  "history_id": "44387e1c-9647-40c2-8164-a9e280ba6e8e",
+  "esign_status": "sent",
+  "esign_flow_id": "FLOW-DEMO-2026",
+  "esign_last_seq": 1,
+  "request_id": "bd324ab1070c4610a591baa44ac3b79a"
+}
+
+### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+    # 正常事件：乙方已查看
+    -> {"event_id": "EV-DEMO-0002", "flow_id": "FLOW-DEMO-2026", "to_status": "viewed", "seq": 2}
+    <- 200
+    {
+  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "event_id": "EV-DEMO-0002",
+  "flow_id": "FLOW-DEMO-2026",
+  "to_status": "viewed",
+  "applied": true,
+  "ignored_reason": null,
+  "deduplicated": false,
+  "recorded": true,
+  "history_id": "b2b42871-6cdd-4900-b0b3-8d5b0be58e47",
+  "esign_status": "viewed",
+  "esign_flow_id": "FLOW-DEMO-2026",
+  "esign_last_seq": 2,
+  "request_id": "032825611b504099ba6b4b32ebd2e18f"
+}
+
+### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+    # 乱序事件（seq=1 迟到）-> 忽略，但写一条 reason=esign_ignored 的留痕
+    -> {"event_id": "EV-DEMO-0003-LATE", "flow_id": "FLOW-DEMO-2026", "to_status": "sent", "seq": 1}
+    <- 200
+    {
+  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "event_id": "EV-DEMO-0003-LATE",
+  "flow_id": "FLOW-DEMO-2026",
+  "to_status": "sent",
+  "applied": false,
+  "ignored_reason": "out_of_order_seq",
+  "deduplicated": false,
+  "recorded": true,
+  "history_id": "8c8c6a6f-acb2-4f3d-a56d-fef79fdcefdb",
+  "esign_status": "viewed",
+  "esign_flow_id": "FLOW-DEMO-2026",
+  "esign_last_seq": 2,
+  "request_id": "9345c8340ec84b92aa2859123276e289"
+}
+
+### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+    # 正常事件：双方签署完成，回传签署件
+    -> {"event_id": "EV-DEMO-0004", "flow_id": "FLOW-DEMO-2026", "to_status": "signed", "seq": 3, "file_key": "vault/contracts/demo-signed.pdf"}
+    <- 200
+    {
+  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "event_id": "EV-DEMO-0004",
+  "flow_id": "FLOW-DEMO-2026",
+  "to_status": "signed",
+  "applied": true,
+  "ignored_reason": null,
+  "deduplicated": false,
+  "recorded": true,
+  "history_id": "2ace21d8-74cb-4589-b11a-bee518283bce",
+  "esign_status": "signed",
+  "esign_flow_id": "FLOW-DEMO-2026",
+  "esign_last_seq": 3,
+  "request_id": "71d3b15d7b01490db049719ce09a1c1f"
+}
+
+### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+    # 同一事件重复投递 -> 幂等：不再新增 applied 记录
+    -> {"event_id": "EV-DEMO-0004", "flow_id": "FLOW-DEMO-2026", "to_status": "signed", "seq": 3, "file_key": "vault/contracts/demo-signed.pdf"}
+    <- 200
+    {
+  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "event_id": "EV-DEMO-0004",
+  "flow_id": "FLOW-DEMO-2026",
+  "to_status": "signed",
+  "applied": false,
+  "ignored_reason": "duplicate_delivery",
+  "deduplicated": false,
+  "recorded": true,
+  "history_id": "612c9a43-2924-4089-8480-972fdf03353f",
+  "esign_status": "signed",
+  "esign_flow_id": "FLOW-DEMO-2026",
+  "esign_last_seq": 3,
+  "request_id": "3634288c754f4235b02abed99a6c986a"
+}
+
+### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+    # 第三次投递 -> 去重命中，记录数不再增长
+    -> {"event_id": "EV-DEMO-0004", "flow_id": "FLOW-DEMO-2026", "to_status": "signed", "seq": 3, "file_key": "vault/contracts/demo-signed.pdf"}
+    <- 200
+    {
+  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "event_id": "EV-DEMO-0004",
+  "flow_id": "FLOW-DEMO-2026",
+  "to_status": "signed",
+  "applied": false,
+  "ignored_reason": "duplicate_delivery",
+  "deduplicated": true,
+  "recorded": false,
+  "history_id": null,
+  "esign_status": "signed",
+  "esign_flow_id": "FLOW-DEMO-2026",
+  "esign_last_seq": 3,
+  "request_id": "7b446113b95c4e18b111cadad2941e3a"
+}
+
+### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=3
+    # 历史第一页（游标分页，默认 20、最大 100）
+    <- 200
+    {
+  "items": [
+    {
+      "id": "612c9a43-2924-4089-8480-972fdf03353f",
+      "seq": 9,
+      "object_type": "contract",
+      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "action": "event",
+      "actor": {
+        "type": "service",
+        "id": "esign-gateway"
+      },
+      "actor_type": "service",
+      "actor_id": "esign-gateway",
+      "reason": "esign_ignored",
+      "operation_id": "esign:EV-DEMO-0004:ignored",
+      "changes": {},
+      "changed_fields": [],
+      "before": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "signed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-signed.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "after": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "signed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-signed.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "created_at": "2026-12-13T15:30:52.552167Z",
+      "request_id": "3634288c754f4235b02abed99a6c986a"
+    },
+    {
+      "id": "2ace21d8-74cb-4589-b11a-bee518283bce",
+      "seq": 8,
+      "object_type": "contract",
+      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "action": "event",
+      "actor": {
+        "type": "service",
+        "id": "esign-gateway"
+      },
+      "actor_type": "service",
+      "actor_id": "esign-gateway",
+      "reason": "to_status=signed;flow_id=FLOW-DEMO-2026",
+      "operation_id": "esign:EV-DEMO-0004:applied",
+      "changes": {
+        "esign_status": {
+          "before": "viewed",
+          "after": "signed"
+        },
+        "file_key": {
+          "before": "vault/contracts/demo-v3.pdf",
+          "after": "vault/contracts/demo-signed.pdf"
+        }
+      },
+      "changed_fields": [
+        "esign_status",
+        "file_key"
+      ],
+      "before": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "viewed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-v3.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "after": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "signed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-signed.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "created_at": "2026-12-13T15:30:52.545776Z",
+      "request_id": "71d3b15d7b01490db049719ce09a1c1f"
+    },
+    {
+      "id": "8c8c6a6f-acb2-4f3d-a56d-fef79fdcefdb",
+      "seq": 7,
+      "object_type": "contract",
+    
+
+### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=3&cursor=eyJzIjo3fQ
+    # 历史第二页
+    <- 200
+    {
+  "items": [
+    {
+      "id": "b2b42871-6cdd-4900-b0b3-8d5b0be58e47",
+      "seq": 6,
+      "object_type": "contract",
+      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "action": "event",
+      "actor": {
+        "type": "service",
+        "id": "esign-gateway"
+      },
+      "actor_type": "service",
+      "actor_id": "esign-gateway",
+      "reason": "to_status=viewed;flow_id=FLOW-DEMO-2026",
+      "operation_id": "esign:EV-DEMO-0002:applied",
+      "changes": {
+        "esign_status": {
+          "before": "sent",
+          "after": "viewed"
+        }
+      },
+      "changed_fields": [
+        "esign_status"
+      ],
+      "before": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "sent",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-v3.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "after": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "viewed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-v3.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "created_at": "2026-12-13T15:30:52.530944Z",
+      "request_id": "032825611b504099ba6b4b32ebd2e18f"
+    },
+    {
+      "id": "44387e1c-9647-40c2-8164-a9e280ba6e8e",
+      "seq": 5,
+      "object_type": "contract",
+      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "action": "event",
+      "actor": {
+        "type": "service",
+        "id": "esign-gateway"
+      },
+      "actor_type": "service",
+      "actor_id": "esign-gateway",
+      "reason": "to_status=sent;flow_id=FLOW-DEMO-2026",
+      "operation_id": "esign:EV-DEMO-0001:applied",
+      "changes": {
+        "esign_status": {
+          "before": "none",
+          "after": "sent"
+        },
+        "esign_flow_id": {
+          "before": null,
+          "after": "FLOW-DEMO-2026"
+        }
+      },
+      "changed_fields": [
+        "esign_flow_id",
+        "esign_status"
+      ],
+      "before": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "none",
+        "esign_flow_id": null,
+        "file_key": "vault/contracts/demo-v3.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "after": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "sent",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-v3.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "created_at": "2026-12-13T15:30:52.519370Z",
+      "request_id": "bd324ab1070c4610a591baa44ac3b79a"
+    },
+    {
+      "id": "877b8
+
+### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/terminate
+    # 终止合同 -> status + terminate_reason 进入留痕
+    -> {"terminate_reason": "会员企业提前退租，双方协商一致解除", "terminated_at": "2026-12-10T09:30:00Z"}
+    <- 200
+    {
+  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "org_id": "11111111-2222-3333-4444-555555555555",
+  "site_id": null,
+  "contract_no": "HT-2026-DEMO-001",
+  "amount_fen": 4500000,
+  "party_a_name": "会员空间运营（虚构）有限公司",
+  "party_a_uscc": "91110000DEMO0001XA",
+  "party_b_name": "示例会员企业（虚构）有限公司",
+  "party_b_uscc": "91310000DEMO0002YB",
+  "sign_date": null,
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "status": "terminated",
+  "esign_status": "signed",
+  "esign_flow_id": "FLOW-DEMO-2026",
+  "file_key": "vault/contracts/demo-signed.pdf",
+  "terminated_at": "2026-12-10T09:30:00.000000Z",
+  "terminate_reason": "会员企业提前退租，双方协商一致解除",
+  "esign_last_seq": 3,
+  "rev": 10,
+  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_by": "u-sales-007",
+  "updated_at": "2026-12-13T15:30:52.572550Z",
+  "deleted_at": null,
+  "changed": true,
+  "history_id": "471f0802-893a-4f8a-9fa6-ce1e7b2a2c09",
+  "request_id": "0bc4668eb90a4cfe8c73a0369a4811bc"
+}
+
+### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=100
+    # 完整留痕（谁 / 何时 / 从什么状态到什么状态 / 由哪个外部事件触发）
+    <- 200
+    {
+  "items": [
+    {
+      "id": "471f0802-893a-4f8a-9fa6-ce1e7b2a2c09",
+      "seq": 10,
+      "object_type": "contract",
+      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "action": "terminate",
+      "actor": {
+        "type": "user",
+        "id": "u-sales-007"
+      },
+      "actor_type": "user",
+      "actor_id": "u-sales-007",
+      "reason": "会员企业提前退租，双方协商一致解除",
+      "operation_id": null,
+      "changes": {
+        "status": {
+          "before": "active",
+          "after": "terminated"
+        },
+        "terminated_at": {
+          "before": null,
+          "after": "2026-12-10T09:30:00.000000Z"
+        },
+        "terminate_reason": {
+          "before": null,
+          "after": "会员企业提前退租，双方协商一致解除"
+        }
+      },
+      "changed_fields": [
+        "status",
+        "terminate_reason",
+        "terminated_at"
+      ],
+      "before": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "signed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-signed.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "after": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "terminated",
+        "esign_status": "signed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-signed.pdf",
+        "terminated_at": "2026-12-10T09:30:00.000000Z",
+        "terminate_reason": "会员企业提前退租，双方协商一致解除"
+      },
+      "created_at": "2026-12-13T15:30:52.572595Z",
+      "request_id": "0bc4668eb90a4cfe8c73a0369a4811bc"
+    },
+    {
+      "id": "612c9a43-2924-4089-8480-972fdf03353f",
+      "seq": 9,
+      "object_type": "contract",
+      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "action": "event",
+      "actor": {
+        "type": "service",
+        "id": "esign-gateway"
+      },
+      "actor_type": "service",
+      "actor_id": "esign-gateway",
+      "reason": "esign_ignored",
+      "operation_id": "esign:EV-DEMO-0004:ignored",
+      "changes": {},
+      "changed_fields": [],
+      "before": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "signed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-signed.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "after": {
+        "contract_no": "HT-2026-DEMO-001",
+        "amount_fen": 4500000,
+        "party_a_name": "会员空间运营（虚构）有限公司",
+        "party_a_uscc": "91110000DEMO0001XA",
+        "party_b_name": "示例会员企业（虚构）有限公司",
+        "party_b_uscc": "91310000DEMO0002YB",
+        "sign_date": null,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-31",
+        "status": "active",
+        "esign_status": "signed",
+        "esign_flow_id": "FLOW-DEMO-2026",
+        "file_key": "vault/contracts/demo-signed.pdf",
+        "terminated_at": null,
+        "terminate_reason": null
+      },
+      "created_at": "2026-12-13T15:30:52.552167Z",
+      "request_id": "3634288c754f4235b02abed99a6c986a"
+    },
+    {
+ 
+
+# 断言：留痕共 10 条；esign_ignored 2 条（operation_id=['esign:EV-DEMO-0003-LATE:ignored', 'esign:EV-DEMO-0004:ignored']，changes 均为空：[{}, {}]）；terminate 1 条，终止变更字段 ['status', 'terminate_reason', 'terminated_at']
+
+### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/file-versions
+    # 签署件回传后版本序列（4 个版本，签署件为当前版本）
+    <- 200
+    [
+  {
+    "version": 1,
+    "file_key": "vault/contracts/demo-v1.pdf",
+    "uploaded_at": "2026-12-13T15:30:52.487444Z",
+    "uploaded_by": "u-sales-007",
+    "is_current": false
+  },
+  {
+    "version": 2,
+    "file_key": "vault/contracts/demo-v2.pdf",
+    "uploaded_at": "2026-12-13T15:30:52.495066Z",
+    "uploaded_by": "u-sales-007",
+    "is_current": false
+  },
+  {
+    "version": 3,
+    "file_key": "vault/contracts/demo-v3.pdf",
+    "uploaded_at": "2026-12-13T15:30:52.502484Z",
+    "uploaded_by": "u-sales-007",
+    "is_current": false
+  },
+  {
+    "version": 4,
+    "file_key": "vault/contracts/demo-signed.pdf",
+    "uploaded_at": "2026-12-13T15:30:52.545776Z",
+    "uploaded_by": "esign-gateway",
+    "is_current": true
+  }
+]
+
+# 对抗性输入（都必须 4xx + 统一 JSON 信封，绝不 500）
+
+### POST /api/crm/contracts
+    # 超 BIGINT
+    -> {"contract_no": "X", "amount_fen": 9223372036854775808}
+    <- 422
+    {
+  "error": {
+    "code": "validation_error",
+    "message": "request payload or parameters are invalid",
+    "details": [
+      {
+        "loc": [
+          "body",
+          "amount_fen"
+        ],
+        "type": "less_than_equal",
+        "msg": "Input should be less than or equal to 9223372036854775807"
+      }
+    ]
+  },
+  "request_id": "3accfbb678cd4beaad2c2f4a7bd7c8e2"
+}
+
+### POST /api/crm/contracts
+    # 超长 header
+    -> {"contract_no": "X"}
+    <- 400
+    {
+  "error": {
+    "code": "invalid_header",
+    "message": "header x-org-id is longer than the allowed 512 characters",
+    "details": []
+  },
+  "request_id": "742f9195740e425bb9796412fd207d04"
+}
+
+### POST /api/crm/contracts
+    # 含 NUL 的文本
+    -> {"contract_no": "X", "party_a_name": "a\u0000b"}
+    <- 422
+    {
+  "error": {
+    "code": "validation_error",
+    "message": "request payload or parameters are invalid",
+    "details": [
+      {
+        "loc": [
+          "body"
+        ],
+        "type": "value_error",
+        "msg": "Value error, party_a_name must not contain control characters (found U+0000)"
+      }
+    ]
+  },
+  "request_id": "127e09715ff04bc69eab3d8b89900b81"
+}
+
+### POST /api/crm/contracts
+    # 日历两端反转
+    -> {"contract_no": "X", "start_date": "9999-12-31", "end_date": "0001-01-01"}
+    <- 422
+    {
+  "error": {
+    "code": "invalid_date_range",
+    "message": "start_date must not be later than end_date",
+    "details": [
+      {
+        "field": "start_date",
+        "value": "9999-12-31",
+        "end_date": "0001-01-01"
+      }
+    ]
+  },
+  "request_id": "9a66e09eac1348e6a08c5cd947aaffc4"
+}
+
+### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=abc
+    # limit 非数字
+    <- 422
+    {
+  "error": {
+    "code": "validation_error",
+    "message": "request payload or parameters are invalid",
+    "details": [
+      {
+        "loc": [
+          "query",
+          "limit"
+        ],
+        "type": "int_parsing",
+        "msg": "Input should be a valid integer, unable to parse string as an integer"
+      }
+    ]
+  },
+  "request_id": "3bd9cd0a8f8a468a89861eddfce33499"
+}
+
+### POST /api/crm/contracts
+    # 缺数据范围 X-Org-Id
+    -> {"contract_no": "X"}
+    <- 403
+    {
+  "error": {
+    "code": "data_scope_missing",
+    "message": "X-Org-Id header is required to resolve the data scope",
+    "details": []
+  },
+  "request_id": "51139170938d487a8666dc76af48cea9"
+}
+
+### GET /api/crm/not-a-route
+    # 404 信封
+    <- 404
+    {
+  "error": {
+    "code": "not_found",
+    "message": "Not Found",
+    "details": []
+  },
+  "request_id": "b20ae3a04dfe40a3abcd1c60f2bef415"
+}
+
+### GET /api/crm/contracts
+    # 405 信封
+    <- 405
+    {
+  "error": {
+    "code": "method_not_allowed",
+    "message": "Method Not Allowed",
+    "details": []
+  },
+  "request_id": "77efeff3400c4a468ce0bf7974bf3c30"
+}
+
+### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?cursor=%00
+    # 查询串含 NUL
+    <- 400
+    {
+  "error": {
+    "code": "invalid_cursor",
+    "message": "cursor must not contain control characters",
+    "details": []
+  },
+  "request_id": "21d15f4184b74993bd58a1a1e6919348"
+}
+
+# DEMO OK
+
