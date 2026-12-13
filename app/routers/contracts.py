@@ -23,6 +23,7 @@ from ..schemas import ContractCreate, ContractTerminate, ContractUpdate
 from ..service import (
     file_versions,
     load_contract,
+    lock_contract_for_write,
     serialize_contract,
     touch,
     user_actor,
@@ -125,6 +126,7 @@ def update_contract(
     scope: Scope = Depends(require_write),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:
+    lock_contract_for_write(session, scope.org_id, contract_id)
     contract = load_contract(session, scope.org_id, contract_id, for_update=True)
     if contract.status == "terminated":
         raise ApiError(
@@ -190,6 +192,7 @@ def terminate_contract(
     scope: Scope = Depends(require_write),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:
+    lock_contract_for_write(session, scope.org_id, contract_id)
     contract = load_contract(session, scope.org_id, contract_id, for_update=True)
     if contract.status == "terminated":
         raise ApiError(409, "already_terminated", "contract is already terminated")

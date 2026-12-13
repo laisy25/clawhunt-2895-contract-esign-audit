@@ -10,6 +10,7 @@ drops rows from the pagination.
 
 from __future__ import annotations
 
+import threading
 import uuid
 from datetime import datetime, timezone
 
@@ -112,3 +113,60 @@ def test_a_stale_instance_cannot_claim_an_already_used_seq(migrated_database) ->
         assert len(set(seqs)) == len(seqs)
     finally:
         writer.close()
+
+
+def test_concurrent_patches_keep_the_trail_linear(
+    client, h, make_contract, history
+) -> None:
+    """Eight simultaneous PATCHes must read the previous commit, not a stale row.
+
+    Unique ``seq`` is not enough for an audit trail: if two writers both read
+    ``amount_fen=1000``, both rows say ``before=1000`` and the recorded history no
+    longer explains how the value got from one state to the next. PostgreSQL
+    serialises the writers with ``SELECT ... FOR UPDATE``; SQLite has no row lock,
+    so the endpoint takes the database write lock first
+    (``lock_contract_for_write``) and the ``before``/``after`` pairs then form a
+    single chain. This test fails on every run before that lock was added.
+    """
+    client.get("/healthz")  # warm the request threadpool
+
+    for round_index in range(3):
+        cid = make_contract(amount_fen=1000)["id"]
+        barrier = threading.Barrier(8)
+        statuses: list[int] = []
+        lock = threading.Lock()
+
+        def worker(index: int, cid: str = cid, barrier=barrier) -> None:
+            barrier.wait()
+            response = client.patch(
+                f"/api/crm/contracts/{cid}",
+                json={"amount_fen": 5000 + index},
+                headers=h("crm.contract.write"),
+            )
+            with lock:
+                statuses.append(response.status_code)
+
+        threads = [threading.Thread(target=worker, args=(i,)) for i in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        assert sorted(statuses) == [200] * 8, (round_index, statuses)
+        rows = [row for row in history(cid)["items"] if row["action"] == "update"]
+        rows.sort(key=lambda row: row["seq"])
+        assert len(rows) == 8, (round_index, len(rows))
+        assert [row["seq"] for row in rows] == list(range(2, 10)), round_index
+        chain = [
+            (row["before"]["amount_fen"], row["after"]["amount_fen"]) for row in rows
+        ]
+        assert chain[0][0] == 1000, (round_index, chain)
+        assert all(chain[i][0] == chain[i - 1][1] for i in range(1, len(chain))), (
+            round_index,
+            chain,
+        )
+        detail = client.get(
+            f"/api/crm/contracts/{cid}", headers=h("crm.contract.read")
+        ).json()
+        assert detail["amount_fen"] == chain[-1][1], round_index
+        assert detail["rev"] == 9, (round_index, detail["rev"])

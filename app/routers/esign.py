@@ -17,7 +17,7 @@ from ..config import get_settings
 from ..deps import Scope, get_session, require_esign
 from ..esign import apply_event
 from ..schemas import EsignEventIn
-from ..service import load_contract
+from ..service import load_contract, lock_contract_for_write
 
 router = APIRouter(prefix="/api/crm/contracts", tags=["esign"])
 
@@ -29,6 +29,7 @@ def receive_esign_event(
     scope: Scope = Depends(require_esign),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:
+    lock_contract_for_write(session, scope.org_id, contract_id)
     contract = load_contract(session, scope.org_id, contract_id, for_update=True)
     result = apply_event(
         session,

@@ -6,7 +6,7 @@ import uuid
 from datetime import date, datetime, timezone
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from .errors import ApiError
@@ -41,6 +41,34 @@ def serialize_contract(contract: Contract) -> dict[str, Any]:
         }
     )
     return payload
+
+
+def lock_contract_for_write(
+    session: Session, org_id: uuid.UUID, contract_id: uuid.UUID
+) -> None:
+    """Serialise writers on backends without ``SELECT ... FOR UPDATE``.
+
+    PostgreSQL relies on ``load_contract(..., for_update=True)``: the second
+    writer blocks, re-reads the committed row and therefore sees the state the
+    first one left behind. SQLite has no row locks, so a request that reads,
+    branches and later writes can act on a stale snapshot: two concurrent
+    PATCHes both record the same ``before`` value and the later commit wins, and
+    a slower e-sign callback can put back an older ``esign_status`` /
+    ``esign_last_seq``.
+
+    A no-op ``UPDATE`` is a write, so SQLite takes its database write lock
+    before the caller reads the row. Once it returns, no other connection can
+    commit until this transaction ends and the following SELECT sees the latest
+    committed row -- the same ordering ``FOR UPDATE`` gives on PostgreSQL.
+    """
+    if session.get_bind().dialect.name != "sqlite":
+        return
+    session.execute(
+        update(Contract)
+        .where(Contract.id == contract_id, Contract.org_id == org_id)
+        .values(updated_at=Contract.updated_at)
+        .execution_options(synchronize_session=False)
+    )
 
 
 def load_contract(
@@ -201,6 +229,7 @@ __all__ = [
     "encode_cursor",
     "file_versions",
     "load_contract",
+    "lock_contract_for_write",
     "serialize_contract",
     "service_actor",
     "snapshot",
