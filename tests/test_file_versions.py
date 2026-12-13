@@ -84,6 +84,28 @@ def test_contract_without_any_file_has_no_versions(client, h, make_contract) -> 
     assert versions == []
 
 
+def test_clearing_the_file_does_not_emit_a_null_version(
+    client, h, make_contract
+) -> None:
+    """``PATCH {"file_key": null}`` ends the sequence; it is not a version."""
+    cid = make_contract(file_key="vault/keep.pdf")["id"]
+    _patch(client, h, cid, file_key="vault/next.pdf")
+    cleared = _patch(client, h, cid, file_key=None)
+    assert cleared["file_key"] is None
+
+    versions = client.get(
+        f"/api/crm/contracts/{cid}/file-versions", headers=h("crm.contract.read")
+    ).json()
+    assert versions, "the real versions stay traceable after the file is cleared"
+    assert all(item["file_key"] is not None for item in versions)
+    assert [item["version"] for item in versions] == list(
+        range(1, len(versions) + 1)
+    )
+    assert not any(item["is_current"] for item in versions), (
+        "no file is current once it was cleared"
+    )
+
+
 def test_file_versions_require_read_permission(client, h, make_contract) -> None:
     cid = make_contract(file_key="vault/x.pdf")["id"]
     response = client.get(

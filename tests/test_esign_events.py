@@ -59,7 +59,7 @@ def test_out_of_order_event_writes_esign_ignored_history(
 
 
 def test_duplicate_delivery_does_not_grow_the_trail(
-    make_contract, send_event, history
+    client, h, make_contract, send_event, history
 ) -> None:
     contract = make_contract()
     cid = contract["id"]
@@ -94,6 +94,44 @@ def test_duplicate_delivery_does_not_grow_the_trail(
     detail = history(cid)["items"][0]["after"]
     assert detail["esign_status"] == "signed"
     assert detail["esign_flow_id"] == "FLOW-DUP"
+
+    # a deduplicated delivery must not consume a sequence number
+    live = client.get(
+        f"/api/crm/contracts/{cid}", headers=h("crm.contract.read")
+    ).json()
+    assert live["rev"] == len(history(cid)["items"]) == 3
+
+
+def test_redelivering_an_already_ignored_event_adds_no_row(
+    make_contract, send_event, history
+) -> None:
+    """When the first delivery was ignored, the ignored row already exists.
+
+    Only an event whose first delivery *applied* grows a second (ignored) row on
+    re-delivery; an ignored one is deduplicated straight away.
+    """
+    cid = make_contract()["id"]
+    send_event(cid, event_id="EV-FWD-1", flow_id="FLOW-IG", to_status="viewed", seq=2)
+    late = send_event(
+        cid, event_id="EV-LATE-ONLY", flow_id="FLOW-IG", to_status="sent", seq=1
+    )
+    assert late["applied"] is False and late["recorded"] is True
+    assert late["ignored_reason"] == "out_of_order_seq"
+
+    again = send_event(
+        cid, event_id="EV-LATE-ONLY", flow_id="FLOW-IG", to_status="sent", seq=1
+    )
+    assert again["applied"] is False
+    assert again["ignored_reason"] == "duplicate_delivery"
+    assert again["recorded"] is False and again["deduplicated"] is True
+
+    rows = [
+        row
+        for row in history(cid)["items"]
+        if (row["operation_id"] or "").startswith("esign:EV-LATE-ONLY")
+    ]
+    assert len(rows) == 1
+    assert rows[0]["operation_id"] == "esign:EV-LATE-ONLY:ignored"
 
 
 def test_same_status_event_is_ignored_as_noop(make_contract, send_event, history) -> None:

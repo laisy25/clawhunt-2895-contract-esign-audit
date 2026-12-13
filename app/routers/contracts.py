@@ -151,21 +151,35 @@ def update_contract(
         return body
 
     touch(contract)
-    row = write_trail(
-        session,
-        contract,
-        action="update",
-        before=before,
-        after=after,
-        actor=user_actor(scope),
-        reason=payload.change_reason,
-    )
+    try:
+        row = write_trail(
+            session,
+            contract,
+            action="update",
+            before=before,
+            after=after,
+            actor=user_actor(scope),
+            reason=payload.change_reason,
+        )
 
-    body = serialize_contract(contract)
-    body["changed"] = True
-    body["history_id"] = str(row.id) if row is not None else None
-    body["request_id"] = scope.request_id
-    session.commit()
+        body = serialize_contract(contract)
+        body["changed"] = True
+        body["history_id"] = str(row.id) if row is not None else None
+        body["request_id"] = scope.request_id
+        session.commit()
+    except IntegrityError as exc:
+        # A rename onto an existing contract_no surfaces here: the pending UPDATE
+        # is flushed by the first write in the trail helper (nested savepoints
+        # flush first), so the conflict can escape from either call. The
+        # remaining NOT NULL / enum violations are rejected by the request
+        # schema before reaching the database, so this is the only realistic
+        # integrity conflict on this table.
+        session.rollback()
+        raise ApiError(
+            409,
+            "contract_no_conflict",
+            "contract_no already exists in this org",
+        ) from exc
     return body
 
 

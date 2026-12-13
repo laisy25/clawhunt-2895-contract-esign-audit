@@ -177,6 +177,72 @@ def test_over_long_text_field_is_rejected(client, h) -> None:
     _assert_envelope(response, 422)
 
 
+@pytest.mark.parametrize(
+    "field", ["contract_no", "amount_fen", "status", "esign_status"]
+)
+def test_patch_cannot_null_a_not_null_column(client, h, make_contract, field) -> None:
+    """Explicit ``null`` for a NOT NULL column is a 422, never a 500.
+
+    Omitting the key means "leave unchanged"; ``{"field": null}`` used to reach
+    the database and blow up as an IntegrityError on commit.
+    """
+    contract = make_contract()
+    cid = contract["id"]
+    response = client.patch(
+        f"/api/crm/contracts/{cid}", json={field: None}, headers=h(WRITE)
+    )
+    payload = _assert_envelope(response, 422)
+    assert payload["error"]["code"] == "validation_error"
+    detail = client.get(f"/api/crm/contracts/{cid}", headers=h(READ)).json()
+    assert detail[field] == contract[field], "rejected PATCH must not mutate the row"
+
+
+def test_patch_onto_a_duplicate_contract_no_is_a_clean_conflict(
+    client, h, make_contract
+) -> None:
+    taken = make_contract()["contract_no"]
+    target = make_contract()["id"]
+
+    response = client.patch(
+        f"/api/crm/contracts/{target}", json={"contract_no": taken}, headers=h(WRITE)
+    )
+    payload = _assert_envelope(response, 409)
+    assert payload["error"]["code"] == "contract_no_conflict"
+
+    detail = client.get(f"/api/crm/contracts/{target}", headers=h(READ)).json()
+    assert detail["contract_no"] != taken
+    rows = client.get(
+        f"/api/crm/contracts/{target}/history", headers=h(READ)
+    ).json()["items"]
+    assert len(rows) == 1, "the rolled-back rename must not leave a trail row"
+
+
+def test_error_envelope_always_stamps_the_request_id_header() -> None:
+    """The 500 handler runs outside the request-id middleware, so it must set it."""
+    from app.errors import envelope
+
+    response = envelope(500, "internal_error", "boom", request_id="req-abc123")
+    assert response.headers["X-Request-Id"] == "req-abc123"
+    assert b'"request_id":"req-abc123"' in response.body
+
+
+def test_exists_probe_is_scoped_and_does_not_leak_existence(client, h, make_contract) -> None:
+    cid = make_contract()["id"]
+    found = client.get(f"/api/crm/contracts/{cid}/exists", headers=h(READ))
+    assert found.status_code == 200 and found.json()["exists"] is True
+
+    other_org = {
+        "X-Org-Id": str(uuid.uuid4()),
+        "X-Actor-Id": "intruder",
+        "X-Actor-Permissions": "crm.contract.read",
+    }
+    hidden = client.get(f"/api/crm/contracts/{cid}/exists", headers=other_org)
+    assert hidden.status_code == 200 and hidden.json()["exists"] is False
+
+    denied = client.get(f"/api/crm/contracts/{cid}/exists")
+    assert denied.status_code == 403
+
+
 def test_wrong_content_type_is_a_json_422(client, h) -> None:
     response = client.post(
         "/api/crm/contracts",

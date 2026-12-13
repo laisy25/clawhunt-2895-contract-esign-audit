@@ -79,7 +79,7 @@ terminated_at, terminate_reason
 
 ## 四、接口
 
-所有接口都要求 `X-Org-Id`（UUID）：**缺失或全空白即 403 失败关闭**，不会退化为跨租户查询；跨租户访问统一 404，不泄露存在性。
+所有接口都要求 `X-Org-Id`（UUID）：**缺失或全空白即 403 失败关闭**，不会退化为跨租户查询；跨租户访问统一 404，不泄露存在性（唯一的例外是存在性探测 `/exists`，它在数据范围外恒返回 `{"exists": false}`，同样不泄露）。
 
 | 方法 | 路径 | 权限码 | 说明 |
 | --- | --- | --- | --- |
@@ -89,6 +89,7 @@ terminated_at, terminate_reason
 | POST | `/api/crm/contracts/{id}/terminate` | `crm.contract.write` | 终止：`status`、`terminated_at`、`terminate_reason` |
 | POST | `/api/crm/contracts/{id}/esign/events` | `crm.contract.esign` 或 `X-Service-Token` | 电子签回调写入点 |
 | GET | `/api/crm/contracts/{id}/file-versions` | `crm.contract.read` | 文件版本列表（裸数组） |
+| GET | `/api/crm/contracts/{id}/exists` | `crm.contract.read` | 存在性探测：`{"exists": bool}`，跨租户恒为 `false` |
 | GET | `/api/crm/contracts/{id}/history` | `crm.contract.read` | 留痕，游标分页（默认 20、最大 100） |
 
 权限码与数据范围由 S2-IAM 下发；本仓库用 `X-Actor-Permissions`（逗号或空格分隔）做桩，登录态/令牌解析的对接点在 `app/deps.py::get_scope`。
@@ -134,7 +135,7 @@ OpenAPI：`GET /docs`、`GET /openapi.json`（服务启动后）。
 ]
 ```
 
-版本号从 1 递增，只有当前文件 `is_current=true`；本单不做文件上传/下载。
+版本号从 1 递增，只有当前文件 `is_current=true`；本单不做文件上传/下载。文件被清空（`PATCH {"file_key": null}`）时不会产生版本行：历史版本仍可追溯，但此时没有 `is_current=true`（当前确实没有文件）。
 
 ### 留痕分页
 
@@ -192,9 +193,11 @@ OpenAPI：`GET /docs`、`GET /openapi.json`（服务启动后）。
 
 去重键是 `(org_id, object_type, object_id, operation_id)` 上的唯一约束 + 写前查重。每个外部 `event_id` 至多产生 **两条** 留痕（一条 applied、一条 ignored），无论平台投递多少次：
 
-- 第 1 次投递 → 写 applied（或 ignored，若事件本身就该忽略）
-- 第 2 次投递 → 写 1 条 `esign_ignored`（这是"被幂等忽略的事件也留痕"）
+- 第 1 次投递 → 写 applied；若这条事件本身就该忽略（乱序 / 重复 / 终态 / 无变化），则写 1 条 ignored
+- 第 2 次投递 → 若第 1 次是 applied，再补 1 条 `esign_ignored`（这就是"被幂等忽略的事件也留痕"）；若第 1 次已经是 ignored，则直接命中去重、不新增行
 - 第 3 次及以后 → 唯一约束命中，`recorded=false` / `deduplicated=true`，留痕不再增长
+
+被去重的投递也不消耗序号：`seq` 与合同上的 `rev`（= 留痕条数）始终一一对应，不会出现空洞。
 
 响应字段：`applied`（是否改变状态）、`ignored_reason`、`recorded`（本次是否新增行）、`deduplicated`（是否被去重）、`history_id`。重复投递始终返回 200，避免电子签平台因 4xx 无限重试。
 
@@ -216,6 +219,8 @@ OpenAPI：`GET /docs`、`GET /openapi.json`（服务启动后）。
 
 - **文件版本的 create 边界**：版本序列来自 `file_key` 的**变更**（`action != 'create'` 的行）。因此 `file_key` 变更 3 次恒为 3 个版本，与建单时是否带初始文件无关；若建单后从未变更过 `file_key`，则把建单时的文件作为第 1 版返回（`uploaded_at` 取 `created_at`）。这是"变更 3 次 = 3 个版本"的确定性口径。
 - **PATCH 无实际变化不写留痕**（`changed=false`），避免轮询式前端制造噪音；因此同值重复 PATCH 不会新增版本。
+- **seq 由数据库分配**：每条留痕的 `seq` 用 `UPDATE crm_contract SET log_seq = log_seq + 1` 在写事务里原子领取，并由数据库返回新值，而不是先读进 Python 再插入。并发写同一合同时第二个写者会等待行/写锁、随后看到已提交的计数器，因此不会拿到重复序号，`/history` 的 keyset 分页不重不漏（SQLite 只串行化提交，不会串行化"读—改—写"）。
+- **PATCH 显式传 `null` 是 422**：`contract_no` / `amount_fen` / `status` / `esign_status` 在库里是 NOT NULL，省略字段表示"不改"，显式 `null` 按校验错误拒绝；把 `contract_no` 改成同租户已存在的编号返回 409 `contract_no_conflict`，事务整体回滚、不留痕。
 - **终止后不可改**：合同进入 `terminated` 后再 PATCH 返回 409（重复终止同样 409），保证终态留痕唯一。
 - **不做日期加法**：只做 `start_date <= end_date` 比较，因此 `0001-01-01` / `9999-12-31` 两端极值都安全。
 - **数据范围是谓词的一部分**：所有读写都把 `org_id` 放进 WHERE，而不是"查出来再过滤"。
@@ -231,7 +236,7 @@ OpenAPI：`GET /docs`、`GET /openapi.json`（服务启动后）。
 | 2. `file_key` 变更 3 次后返回 3 个版本，且只有最后一个 `is_current=true` | `tests/test_file_versions.py::test_three_file_key_changes_produce_three_versions`（另含"建单无初始文件"与"建单带初始文件"两种口径） | `len==3`、`version==[1,2,3]`、`is_current==[false,false,true]`、字段集合与规格一致 |
 | 3. 终止合同后历史中含 `status` 与 `terminate_reason` 的变化 | `tests/test_terminate.py::test_terminate_writes_status_and_reason_changes` | `changes.status=={"before":"active","after":"terminated"}`、`changes.terminate_reason.after==原因`、`changed_fields` 含两者 |
 
-另含：重复投递幂等（`test_duplicate_delivery_does_not_grow_the_trail`）、分页遍历不重不漏（`tests/test_history.py`）、`record_change` 契约（`tests/test_record_change.py`）、无 500 加固矩阵（`tests/test_hardening.py`，23 组畸形输入 + header/日期/NUL/BIGINT/404/405）。
+另含：重复投递幂等（`test_duplicate_delivery_does_not_grow_the_trail`、`test_redelivering_an_already_ignored_event_adds_no_row`）、分页遍历不重不漏（`tests/test_history.py`）、序号由数据库原子分配（`tests/test_sequence.py`）、`record_change` 契约（`tests/test_record_change.py`）、无 500 加固矩阵（`tests/test_hardening.py`：23 组畸形输入 + header/日期/NUL/BIGINT/404/405/PATCH 显式 null/重复编号）。
 
 ---
 

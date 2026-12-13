@@ -30,13 +30,14 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import set_committed_value
 
 from .errors import ApiError
 from .fields import TRACKED_FIELDS, diff, to_utc_z
-from .models import CrmChangeLog
+from .models import Contract, CrmChangeLog
 
 UTC = timezone.utc
 MAX_CURSOR_LENGTH = 256
@@ -74,6 +75,46 @@ def _next_fallback_seq(
     return int(current) + 1
 
 
+def _allocate_seq(
+    session: Session,
+    org_id: uuid.UUID,
+    object_type: str,
+    object_id: uuid.UUID,
+) -> int:
+    """Claim the next per-object ``seq`` atomically.
+
+    The counter lives on the object row (``crm_contract.log_seq``) and is bumped
+    with ``UPDATE ... SET log_seq = log_seq + 1`` inside the write transaction.
+    The database therefore serialises the read-modify-write: a second writer
+    blocks on the row/write lock and then sees the committed value, so two
+    concurrent requests can never claim the same ``seq``.
+
+    Reading the counter first and inserting the trail row later -- the previous
+    behaviour -- let two concurrent PATCHes both read ``log_seq = 1`` and both
+    write ``seq = 2`` on SQLite (which serialises *commits*, not read-modify-
+    write cycles). Duplicate ``seq`` silently drops rows from the keyset
+    pagination, so the counter must be bumped by the database itself.
+
+    Objects without a counter row fall back to ``max(seq) + 1``; callers that
+    own a counter (``record_change_for``) always take the atomic path.
+    """
+    if object_type == "contract":
+        table = Contract.__table__
+        session.execute(
+            update(table)
+            .where(table.c.id == object_id, table.c.org_id == org_id)
+            .values(log_seq=table.c.log_seq + 1)
+        )
+        value = session.execute(
+            select(table.c.log_seq).where(
+                table.c.id == object_id, table.c.org_id == org_id
+            )
+        ).scalar_one_or_none()
+        if value is not None:
+            return int(value)
+    return _next_fallback_seq(session, org_id, object_type, object_id)
+
+
 def record_change(
     session: Session,
     object_type: str,
@@ -109,32 +150,32 @@ def record_change(
         if existing is not None:
             return None
 
-    seq = session.info.pop("crm.change_seq", None)
-    if seq is None:
-        seq = _next_fallback_seq(session, org_id, object_type, object_id)
-
-    row = CrmChangeLog(
-        id=uuid.uuid4(),
-        org_id=org_id,
-        object_type=object_type,
-        object_id=object_id,
-        action=action,
-        actor_type=actor_type,
-        actor_id=actor_id,
-        before=before,
-        after=after,
-        changes=changes,
-        reason=reason,
-        operation_id=operation_id,
-        request_id=session.info.get("request_id"),
-        seq=int(seq),
-        created_at=datetime.now(UTC),
-    )
-
-    # Savepoint keeps the surrounding transaction usable if two callers race on
-    # the same operation_id (SQLite serialises writers, PostgreSQL does not).
+    # The savepoint covers the seq allocation as well: if two callers race on the
+    # same operation_id the loser's counter bump is rolled back with its row, so
+    # a deduplicated delivery never leaves a hole in the sequence.
     savepoint = session.begin_nested()
     try:
+        seq = session.info.pop("crm.change_seq", None)
+        if seq is None:
+            seq = _allocate_seq(session, org_id, object_type, object_id)
+
+        row = CrmChangeLog(
+            id=uuid.uuid4(),
+            org_id=org_id,
+            object_type=object_type,
+            object_id=object_id,
+            action=action,
+            actor_type=actor_type,
+            actor_id=actor_id,
+            before=before,
+            after=after,
+            changes=changes,
+            reason=reason,
+            operation_id=operation_id,
+            request_id=session.info.get("request_id"),
+            seq=int(seq),
+            created_at=datetime.now(UTC),
+        )
         session.add(row)
         session.flush()
         savepoint.commit()
@@ -159,10 +200,7 @@ def record_change_for(
     reason: str | None = None,
     operation_id: str | None = None,
 ) -> CrmChangeLog | None:
-    """``record_change`` bound to a contract row (bumps its per-object counter)."""
-    seq = int(contract.log_seq or 0) + 1
-    contract.log_seq = seq
-    session.info["crm.change_seq"] = seq
+    """``record_change`` bound to a contract row (allocates its ``seq`` in SQL)."""
     row = record_change(
         session,
         object_type="contract",
@@ -174,11 +212,31 @@ def record_change_for(
         reason=reason,
         operation_id=operation_id,
     )
-    if row is None:
-        # nothing was written: keep the counter consistent with the trail
-        contract.log_seq = seq - 1
-        session.info.pop("crm.change_seq", None)
+    _sync_counter(session, contract, row)
     return row
+
+
+def _sync_counter(
+    session: Session,
+    contract: Any,
+    row: CrmChangeLog | None,
+) -> None:
+    """Keep the in-memory counter equal to the column the database bumped.
+
+    ``set_committed_value`` updates the attribute without marking it dirty, so a
+    later flush of the (stale) instance can never write an older ``log_seq``
+    back over the atomically incremented one.
+    """
+    if row is not None:
+        set_committed_value(contract, "log_seq", int(row.seq))
+        return
+    current = session.execute(
+        select(Contract.log_seq).where(
+            Contract.id == contract.id, Contract.org_id == contract.org_id
+        )
+    ).scalar_one_or_none()
+    if current is not None:
+        set_committed_value(contract, "log_seq", int(current))
 
 
 def log_to_dict(row: CrmChangeLog) -> dict[str, Any]:

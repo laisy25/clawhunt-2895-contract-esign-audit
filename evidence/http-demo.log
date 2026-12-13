@@ -12,7 +12,7 @@
     -> {"contract_no": "HT-2026-DEMO-001", "amount_fen": 4500000, "party_a_name": "会员空间运营（虚构）有限公司", "party_a_uscc": "91110000DEMO0001XA", "party_b_name": "示例会员企业（虚构）有限公司", "party_b_uscc": "91310000DEMO0002YB", "start_date": "2026-01-01", "end_date": "2026-12-31", "status": "active", "file_key": "vault/contracts/demo-v0.pdf"}
     <- 201
     {
-  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "org_id": "11111111-2222-3333-4444-555555555555",
   "site_id": null,
   "contract_no": "HT-2026-DEMO-001",
@@ -32,21 +32,21 @@
   "terminate_reason": null,
   "esign_last_seq": null,
   "rev": 1,
-  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_at": "2026-12-13T15:59:12.711850Z",
   "created_by": "u-sales-007",
-  "updated_at": "2026-12-13T15:30:52.453394Z",
+  "updated_at": "2026-12-13T15:59:12.711850Z",
   "deleted_at": null,
   "changed": true,
-  "history_id": "37ca7570-8b89-4848-8b09-61bbb1f05855",
-  "request_id": "4051255df98c4644a4bf6cafee376613"
+  "history_id": "c521e211-e600-41c4-9176-5240ec9cc4a3",
+  "request_id": "b1ed7dca2fb94334a0bae3315a9ba06a"
 }
 
-### PATCH /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002
+### PATCH /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06
     # file_key 第 1 次变更
     -> {"file_key": "vault/contracts/demo-v1.pdf", "change_reason": "第 1 次用印版本回传"}
     <- 200
     {
-  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "org_id": "11111111-2222-3333-4444-555555555555",
   "site_id": null,
   "contract_no": "HT-2026-DEMO-001",
@@ -66,21 +66,21 @@
   "terminate_reason": null,
   "esign_last_seq": null,
   "rev": 2,
-  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_at": "2026-12-13T15:59:12.711850Z",
   "created_by": "u-sales-007",
-  "updated_at": "2026-12-13T15:30:52.487406Z",
+  "updated_at": "2026-12-13T15:59:12.768239Z",
   "deleted_at": null,
   "changed": true,
-  "history_id": "d040c54f-3d6b-4a6a-b348-77249a6cdeee",
-  "request_id": "f45d79d78b61468aa90ea5c61ee6dd0f"
+  "history_id": "31fcee8b-089f-4bb2-9080-b17abf0a5cae",
+  "request_id": "e4251ba28b1f432e90716daea72a7ad4"
 }
 
-### PATCH /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002
+### PATCH /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06
     # file_key 第 2 次变更
     -> {"file_key": "vault/contracts/demo-v2.pdf", "change_reason": "第 2 次用印版本回传"}
     <- 200
     {
-  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "org_id": "11111111-2222-3333-4444-555555555555",
   "site_id": null,
   "contract_no": "HT-2026-DEMO-001",
@@ -100,21 +100,21 @@
   "terminate_reason": null,
   "esign_last_seq": null,
   "rev": 3,
-  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_at": "2026-12-13T15:59:12.711850Z",
   "created_by": "u-sales-007",
-  "updated_at": "2026-12-13T15:30:52.495041Z",
+  "updated_at": "2026-12-13T15:59:12.779867Z",
   "deleted_at": null,
   "changed": true,
-  "history_id": "0f7e1cd6-f6e0-4746-91d9-b280626d471d",
-  "request_id": "b26a7212eee14779b16facdca17d0c2c"
+  "history_id": "ee0f073b-9430-4816-826e-f326f6cc04da",
+  "request_id": "aa1d6c580fdf4cd4b2f5cf1dac998c93"
 }
 
-### PATCH /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002
+### PATCH /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06
     # file_key 第 3 次变更
     -> {"file_key": "vault/contracts/demo-v3.pdf", "change_reason": "第 3 次用印版本回传"}
     <- 200
     {
-  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "org_id": "11111111-2222-3333-4444-555555555555",
   "site_id": null,
   "contract_no": "HT-2026-DEMO-001",
@@ -134,48 +134,48 @@
   "terminate_reason": null,
   "esign_last_seq": null,
   "rev": 4,
-  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_at": "2026-12-13T15:59:12.711850Z",
   "created_by": "u-sales-007",
-  "updated_at": "2026-12-13T15:30:52.502456Z",
+  "updated_at": "2026-12-13T15:59:12.790374Z",
   "deleted_at": null,
   "changed": true,
-  "history_id": "877b87b0-6655-4ad4-ba37-953d028cea49",
-  "request_id": "22b99380d60846ee8c7c286ad65b767b"
+  "history_id": "2f854721-1972-4b93-9103-bbb2ec13231f",
+  "request_id": "c1f9275dc06b4db6b05d88de33ede430"
 }
 
-### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/file-versions
+### GET /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/file-versions
     # 文件版本：3 次变更 -> 3 个版本，仅最后一个 is_current=true
     <- 200
     [
   {
     "version": 1,
     "file_key": "vault/contracts/demo-v1.pdf",
-    "uploaded_at": "2026-12-13T15:30:52.487444Z",
+    "uploaded_at": "2026-12-13T15:59:12.769997Z",
     "uploaded_by": "u-sales-007",
     "is_current": false
   },
   {
     "version": 2,
     "file_key": "vault/contracts/demo-v2.pdf",
-    "uploaded_at": "2026-12-13T15:30:52.495066Z",
+    "uploaded_at": "2026-12-13T15:59:12.781399Z",
     "uploaded_by": "u-sales-007",
     "is_current": false
   },
   {
     "version": 3,
     "file_key": "vault/contracts/demo-v3.pdf",
-    "uploaded_at": "2026-12-13T15:30:52.502484Z",
+    "uploaded_at": "2026-12-13T15:59:12.792536Z",
     "uploaded_by": "u-sales-007",
     "is_current": true
   }
 ]
 
-### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+### POST /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/esign/events
     # 正常事件：已发送
     -> {"event_id": "EV-DEMO-0001", "flow_id": "FLOW-DEMO-2026", "to_status": "sent", "seq": 1, "occurred_at": "2026-12-01T02:00:00Z"}
     <- 200
     {
-  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "contract_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "event_id": "EV-DEMO-0001",
   "flow_id": "FLOW-DEMO-2026",
   "to_status": "sent",
@@ -183,19 +183,19 @@
   "ignored_reason": null,
   "deduplicated": false,
   "recorded": true,
-  "history_id": "44387e1c-9647-40c2-8164-a9e280ba6e8e",
+  "history_id": "a48f5b21-9aeb-4cb2-8d0f-d230d1c3f0a1",
   "esign_status": "sent",
   "esign_flow_id": "FLOW-DEMO-2026",
   "esign_last_seq": 1,
-  "request_id": "bd324ab1070c4610a591baa44ac3b79a"
+  "request_id": "18bdaf46b7b14e9e87c0a97191c4d7bd"
 }
 
-### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+### POST /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/esign/events
     # 正常事件：乙方已查看
     -> {"event_id": "EV-DEMO-0002", "flow_id": "FLOW-DEMO-2026", "to_status": "viewed", "seq": 2}
     <- 200
     {
-  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "contract_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "event_id": "EV-DEMO-0002",
   "flow_id": "FLOW-DEMO-2026",
   "to_status": "viewed",
@@ -203,19 +203,19 @@
   "ignored_reason": null,
   "deduplicated": false,
   "recorded": true,
-  "history_id": "b2b42871-6cdd-4900-b0b3-8d5b0be58e47",
+  "history_id": "58f061ca-0562-4067-9561-d7d6ddbcb81c",
   "esign_status": "viewed",
   "esign_flow_id": "FLOW-DEMO-2026",
   "esign_last_seq": 2,
-  "request_id": "032825611b504099ba6b4b32ebd2e18f"
+  "request_id": "9c39d21c6eb24d16bff26e8937670660"
 }
 
-### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+### POST /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/esign/events
     # 乱序事件（seq=1 迟到）-> 忽略，但写一条 reason=esign_ignored 的留痕
     -> {"event_id": "EV-DEMO-0003-LATE", "flow_id": "FLOW-DEMO-2026", "to_status": "sent", "seq": 1}
     <- 200
     {
-  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "contract_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "event_id": "EV-DEMO-0003-LATE",
   "flow_id": "FLOW-DEMO-2026",
   "to_status": "sent",
@@ -223,19 +223,19 @@
   "ignored_reason": "out_of_order_seq",
   "deduplicated": false,
   "recorded": true,
-  "history_id": "8c8c6a6f-acb2-4f3d-a56d-fef79fdcefdb",
+  "history_id": "847b5896-5904-42ac-92d1-312f852614ff",
   "esign_status": "viewed",
   "esign_flow_id": "FLOW-DEMO-2026",
   "esign_last_seq": 2,
-  "request_id": "9345c8340ec84b92aa2859123276e289"
+  "request_id": "d378232a26e6478cbea15548ca60cda6"
 }
 
-### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+### POST /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/esign/events
     # 正常事件：双方签署完成，回传签署件
     -> {"event_id": "EV-DEMO-0004", "flow_id": "FLOW-DEMO-2026", "to_status": "signed", "seq": 3, "file_key": "vault/contracts/demo-signed.pdf"}
     <- 200
     {
-  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "contract_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "event_id": "EV-DEMO-0004",
   "flow_id": "FLOW-DEMO-2026",
   "to_status": "signed",
@@ -243,19 +243,19 @@
   "ignored_reason": null,
   "deduplicated": false,
   "recorded": true,
-  "history_id": "2ace21d8-74cb-4589-b11a-bee518283bce",
+  "history_id": "7ddeb477-8266-4180-a7fb-7376af2346dd",
   "esign_status": "signed",
   "esign_flow_id": "FLOW-DEMO-2026",
   "esign_last_seq": 3,
-  "request_id": "71d3b15d7b01490db049719ce09a1c1f"
+  "request_id": "2b614fa4d59f476d9cccbef6f232ab69"
 }
 
-### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+### POST /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/esign/events
     # 同一事件重复投递 -> 幂等：不再新增 applied 记录
     -> {"event_id": "EV-DEMO-0004", "flow_id": "FLOW-DEMO-2026", "to_status": "signed", "seq": 3, "file_key": "vault/contracts/demo-signed.pdf"}
     <- 200
     {
-  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "contract_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "event_id": "EV-DEMO-0004",
   "flow_id": "FLOW-DEMO-2026",
   "to_status": "signed",
@@ -263,19 +263,19 @@
   "ignored_reason": "duplicate_delivery",
   "deduplicated": false,
   "recorded": true,
-  "history_id": "612c9a43-2924-4089-8480-972fdf03353f",
+  "history_id": "e561a054-0cb5-4aed-9846-173a4fa875c4",
   "esign_status": "signed",
   "esign_flow_id": "FLOW-DEMO-2026",
   "esign_last_seq": 3,
-  "request_id": "3634288c754f4235b02abed99a6c986a"
+  "request_id": "ec7034809fff49668282eb0df839b4b7"
 }
 
-### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/esign/events
+### POST /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/esign/events
     # 第三次投递 -> 去重命中，记录数不再增长
     -> {"event_id": "EV-DEMO-0004", "flow_id": "FLOW-DEMO-2026", "to_status": "signed", "seq": 3, "file_key": "vault/contracts/demo-signed.pdf"}
     <- 200
     {
-  "contract_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "contract_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "event_id": "EV-DEMO-0004",
   "flow_id": "FLOW-DEMO-2026",
   "to_status": "signed",
@@ -287,19 +287,19 @@
   "esign_status": "signed",
   "esign_flow_id": "FLOW-DEMO-2026",
   "esign_last_seq": 3,
-  "request_id": "7b446113b95c4e18b111cadad2941e3a"
+  "request_id": "692c4c65ef2f4bde91b998e09f52ff9d"
 }
 
-### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=3
+### GET /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/history?limit=3
     # 历史第一页（游标分页，默认 20、最大 100）
     <- 200
     {
   "items": [
     {
-      "id": "612c9a43-2924-4089-8480-972fdf03353f",
+      "id": "e561a054-0cb5-4aed-9846-173a4fa875c4",
       "seq": 9,
       "object_type": "contract",
-      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "object_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
       "action": "event",
       "actor": {
         "type": "service",
@@ -345,14 +345,14 @@
         "terminated_at": null,
         "terminate_reason": null
       },
-      "created_at": "2026-12-13T15:30:52.552167Z",
-      "request_id": "3634288c754f4235b02abed99a6c986a"
+      "created_at": "2026-12-13T15:59:12.869776Z",
+      "request_id": "ec7034809fff49668282eb0df839b4b7"
     },
     {
-      "id": "2ace21d8-74cb-4589-b11a-bee518283bce",
+      "id": "7ddeb477-8266-4180-a7fb-7376af2346dd",
       "seq": 8,
       "object_type": "contract",
-      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "object_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
       "action": "event",
       "actor": {
         "type": "service",
@@ -410,25 +410,25 @@
         "terminated_at": null,
         "terminate_reason": null
       },
-      "created_at": "2026-12-13T15:30:52.545776Z",
-      "request_id": "71d3b15d7b01490db049719ce09a1c1f"
+      "created_at": "2026-12-13T15:59:12.861383Z",
+      "request_id": "2b614fa4d59f476d9cccbef6f232ab69"
     },
     {
-      "id": "8c8c6a6f-acb2-4f3d-a56d-fef79fdcefdb",
+      "id": "847b5896-5904-42ac-92d1-312f852614ff",
       "seq": 7,
       "object_type": "contract",
     
 
-### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=3&cursor=eyJzIjo3fQ
+### GET /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/history?limit=3&cursor=eyJzIjo3fQ
     # 历史第二页
     <- 200
     {
   "items": [
     {
-      "id": "b2b42871-6cdd-4900-b0b3-8d5b0be58e47",
+      "id": "58f061ca-0562-4067-9561-d7d6ddbcb81c",
       "seq": 6,
       "object_type": "contract",
-      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "object_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
       "action": "event",
       "actor": {
         "type": "service",
@@ -481,14 +481,14 @@
         "terminated_at": null,
         "terminate_reason": null
       },
-      "created_at": "2026-12-13T15:30:52.530944Z",
-      "request_id": "032825611b504099ba6b4b32ebd2e18f"
+      "created_at": "2026-12-13T15:59:12.833120Z",
+      "request_id": "9c39d21c6eb24d16bff26e8937670660"
     },
     {
-      "id": "44387e1c-9647-40c2-8164-a9e280ba6e8e",
+      "id": "a48f5b21-9aeb-4cb2-8d0f-d230d1c3f0a1",
       "seq": 5,
       "object_type": "contract",
-      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "object_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
       "action": "event",
       "actor": {
         "type": "service",
@@ -546,18 +546,18 @@
         "terminated_at": null,
         "terminate_reason": null
       },
-      "created_at": "2026-12-13T15:30:52.519370Z",
-      "request_id": "bd324ab1070c4610a591baa44ac3b79a"
+      "created_at": "2026-12-13T15:59:12.819274Z",
+      "request_id": "18bdaf46b7b14e9e87c0a97191c4d7bd"
     },
     {
-      "id": "877b8
+      "id": "2f854
 
-### POST /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/terminate
+### POST /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/terminate
     # 终止合同 -> status + terminate_reason 进入留痕
     -> {"terminate_reason": "会员企业提前退租，双方协商一致解除", "terminated_at": "2026-12-10T09:30:00Z"}
     <- 200
     {
-  "id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+  "id": "536f094a-cc88-4572-ad61-fa1202f51d06",
   "org_id": "11111111-2222-3333-4444-555555555555",
   "site_id": null,
   "contract_no": "HT-2026-DEMO-001",
@@ -577,25 +577,25 @@
   "terminate_reason": "会员企业提前退租，双方协商一致解除",
   "esign_last_seq": 3,
   "rev": 10,
-  "created_at": "2026-12-13T15:30:52.453394Z",
+  "created_at": "2026-12-13T15:59:12.711850Z",
   "created_by": "u-sales-007",
-  "updated_at": "2026-12-13T15:30:52.572550Z",
+  "updated_at": "2026-12-13T15:59:12.907750Z",
   "deleted_at": null,
   "changed": true,
-  "history_id": "471f0802-893a-4f8a-9fa6-ce1e7b2a2c09",
-  "request_id": "0bc4668eb90a4cfe8c73a0369a4811bc"
+  "history_id": "abab9d2e-bf6e-43b8-854c-7a80a14b54a1",
+  "request_id": "e6ffe448b8b94ed6afe8731e7672d853"
 }
 
-### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=100
+### GET /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/history?limit=100
     # 完整留痕（谁 / 何时 / 从什么状态到什么状态 / 由哪个外部事件触发）
     <- 200
     {
   "items": [
     {
-      "id": "471f0802-893a-4f8a-9fa6-ce1e7b2a2c09",
+      "id": "abab9d2e-bf6e-43b8-854c-7a80a14b54a1",
       "seq": 10,
       "object_type": "contract",
-      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "object_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
       "action": "terminate",
       "actor": {
         "type": "user",
@@ -658,14 +658,14 @@
         "terminated_at": "2026-12-10T09:30:00.000000Z",
         "terminate_reason": "会员企业提前退租，双方协商一致解除"
       },
-      "created_at": "2026-12-13T15:30:52.572595Z",
-      "request_id": "0bc4668eb90a4cfe8c73a0369a4811bc"
+      "created_at": "2026-12-13T15:59:12.909413Z",
+      "request_id": "e6ffe448b8b94ed6afe8731e7672d853"
     },
     {
-      "id": "612c9a43-2924-4089-8480-972fdf03353f",
+      "id": "e561a054-0cb5-4aed-9846-173a4fa875c4",
       "seq": 9,
       "object_type": "contract",
-      "object_id": "227574f8-fc91-4cbe-a1a5-d058c6bf6002",
+      "object_id": "536f094a-cc88-4572-ad61-fa1202f51d06",
       "action": "event",
       "actor": {
         "type": "service",
@@ -711,43 +711,43 @@
         "terminated_at": null,
         "terminate_reason": null
       },
-      "created_at": "2026-12-13T15:30:52.552167Z",
-      "request_id": "3634288c754f4235b02abed99a6c986a"
+      "created_at": "2026-12-13T15:59:12.869776Z",
+      "request_id": "ec7034809fff49668282eb0df839b4b7"
     },
     {
  
 
 # 断言：留痕共 10 条；esign_ignored 2 条（operation_id=['esign:EV-DEMO-0003-LATE:ignored', 'esign:EV-DEMO-0004:ignored']，changes 均为空：[{}, {}]）；terminate 1 条，终止变更字段 ['status', 'terminate_reason', 'terminated_at']
 
-### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/file-versions
+### GET /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/file-versions
     # 签署件回传后版本序列（4 个版本，签署件为当前版本）
     <- 200
     [
   {
     "version": 1,
     "file_key": "vault/contracts/demo-v1.pdf",
-    "uploaded_at": "2026-12-13T15:30:52.487444Z",
+    "uploaded_at": "2026-12-13T15:59:12.769997Z",
     "uploaded_by": "u-sales-007",
     "is_current": false
   },
   {
     "version": 2,
     "file_key": "vault/contracts/demo-v2.pdf",
-    "uploaded_at": "2026-12-13T15:30:52.495066Z",
+    "uploaded_at": "2026-12-13T15:59:12.781399Z",
     "uploaded_by": "u-sales-007",
     "is_current": false
   },
   {
     "version": 3,
     "file_key": "vault/contracts/demo-v3.pdf",
-    "uploaded_at": "2026-12-13T15:30:52.502484Z",
+    "uploaded_at": "2026-12-13T15:59:12.792536Z",
     "uploaded_by": "u-sales-007",
     "is_current": false
   },
   {
     "version": 4,
     "file_key": "vault/contracts/demo-signed.pdf",
-    "uploaded_at": "2026-12-13T15:30:52.545776Z",
+    "uploaded_at": "2026-12-13T15:59:12.861383Z",
     "uploaded_by": "esign-gateway",
     "is_current": true
   }
@@ -774,7 +774,7 @@
       }
     ]
   },
-  "request_id": "3accfbb678cd4beaad2c2f4a7bd7c8e2"
+  "request_id": "a1aafa250ca74c4ebeb148c2577fbd2e"
 }
 
 ### POST /api/crm/contracts
@@ -787,7 +787,7 @@
     "message": "header x-org-id is longer than the allowed 512 characters",
     "details": []
   },
-  "request_id": "742f9195740e425bb9796412fd207d04"
+  "request_id": "e16faf57cba4410ab2f8fd890ff66d05"
 }
 
 ### POST /api/crm/contracts
@@ -808,7 +808,7 @@
       }
     ]
   },
-  "request_id": "127e09715ff04bc69eab3d8b89900b81"
+  "request_id": "3bfd4707454041a2ba847b6510f7073d"
 }
 
 ### POST /api/crm/contracts
@@ -827,10 +827,10 @@
       }
     ]
   },
-  "request_id": "9a66e09eac1348e6a08c5cd947aaffc4"
+  "request_id": "701500bf730f4c16b27bdb21dec232b2"
 }
 
-### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?limit=abc
+### GET /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/history?limit=abc
     # limit 非数字
     <- 422
     {
@@ -848,7 +848,7 @@
       }
     ]
   },
-  "request_id": "3bd9cd0a8f8a468a89861eddfce33499"
+  "request_id": "81f0a02655a3405789b1fc33923baafd"
 }
 
 ### POST /api/crm/contracts
@@ -861,7 +861,7 @@
     "message": "X-Org-Id header is required to resolve the data scope",
     "details": []
   },
-  "request_id": "51139170938d487a8666dc76af48cea9"
+  "request_id": "44e34967bffe47cca004e3b76c7c4839"
 }
 
 ### GET /api/crm/not-a-route
@@ -873,7 +873,7 @@
     "message": "Not Found",
     "details": []
   },
-  "request_id": "b20ae3a04dfe40a3abcd1c60f2bef415"
+  "request_id": "65ec5d6213d74645a15007d383c8fa45"
 }
 
 ### GET /api/crm/contracts
@@ -885,10 +885,10 @@
     "message": "Method Not Allowed",
     "details": []
   },
-  "request_id": "77efeff3400c4a468ce0bf7974bf3c30"
+  "request_id": "1ed4e8708db94cce92a60378e333575a"
 }
 
-### GET /api/crm/contracts/227574f8-fc91-4cbe-a1a5-d058c6bf6002/history?cursor=%00
+### GET /api/crm/contracts/536f094a-cc88-4572-ad61-fa1202f51d06/history?cursor=%00
     # 查询串含 NUL
     <- 400
     {
@@ -897,8 +897,7 @@
     "message": "cursor must not contain control characters",
     "details": []
   },
-  "request_id": "21d15f4184b74993bd58a1a1e6919348"
+  "request_id": "2e0fba1ca88f4ff8aa97c4db2b9f1801"
 }
 
 # DEMO OK
-

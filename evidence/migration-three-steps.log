@@ -3,14 +3,17 @@
 
 == step 1/3 - upgrade head ==
 $ python -m alembic upgrade head
+
 rc=0
 
 == step 2/3 - downgrade base ==
 $ python -m alembic downgrade base
+
 rc=0
 
 == step 3/3 - upgrade head again ==
 $ python -m alembic upgrade head
+
 rc=0
 
 == current revision ==
@@ -22,7 +25,7 @@ rc=0
 $ python -m alembic history --verbose
 Rev: 0001_contract_change_log (head)
 Parent: <base>
-Path: C:\Users\36315\Documents\deepseek-harness\deliveries\clawhunt-2895\migrations\versions\0001_contract_and_change_log.py
+Path: C:\Users\36315\AppData\Local\Temp\rv2895a\repo\migrations\versions\0001_contract_and_change_log.py
 
     contract tracked fields + shared change log
     
@@ -55,3 +58,4 @@ rc=0
 == row counts after re-upgrade ==
 crm_contract rows: 0
 crm_change_log rows: 0
+rc=0

@@ -73,8 +73,15 @@ def envelope(
         },
         "request_id": request_id,
     }
+    response_headers = dict(headers or {})
+    if request_id:
+        # A 500 is handled by the outermost (server-error) middleware, i.e. by the
+        # time it renders, the request-id middleware that normally stamps the
+        # response has already been unwound. Set the header here so the body's
+        # request_id and X-Request-Id always agree, on every error path.
+        response_headers.setdefault("X-Request-Id", request_id)
     return JSONResponse(
-        status_code=status_code, content=body, headers=headers or None
+        status_code=status_code, content=body, headers=response_headers or None
     )
 
 

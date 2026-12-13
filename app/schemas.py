@@ -11,7 +11,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .config import MAX_INT64
 
@@ -93,6 +93,22 @@ class ContractUpdate(_Request):
     esign_flow_id: str | None = Field(default=None, max_length=128)
     file_key: str | None = Field(default=None, max_length=512)
     change_reason: str | None = Field(default=None, max_length=200)
+
+    @field_validator("contract_no", "amount_fen", "status", "esign_status", mode="before")
+    @classmethod
+    def _reject_null_for_not_null_columns(cls, value: Any, info: Any) -> Any:
+        """Columns that are NOT NULL in the schema cannot be cleared by PATCH.
+
+        Omitting the key means "leave it alone"; sending ``null`` explicitly is a
+        client error and must be a 422 before it reaches the database (where it
+        used to surface as an IntegrityError / 500 on commit).
+        """
+        if value is None:
+            raise ValueError(
+                f"{info.field_name} is required and must not be null "
+                "(omit the field to leave it unchanged)"
+            )
+        return value
 
 
 class ContractTerminate(_Request):

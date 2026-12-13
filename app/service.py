@@ -84,11 +84,11 @@ def validate_date_window(start_date: date | None, end_date: date | None) -> None
 def file_versions(session: Session, contract: Contract) -> list[dict[str, Any]]:
     """Derive the file version list from the tracked ``file_key`` changes.
 
-    Version numbering starts at 1 and increases in trail order; exactly one
-    entry carries ``is_current=true`` (the last value equal to the current
-    ``file_key``). The ``create`` row is not a *change*: a contract created with
-    a file and never re-uploaded still reports that single initial file as
-    version 1 (see README, "file-versions 边界").
+    Version numbering starts at 1 and increases in trail order. The last entry
+    whose key equals the current ``file_key`` is the one marked ``is_current``
+    (at most one, and none once the file has been cleared). The ``create`` row is
+    not a *change*: a contract created with a file and never re-uploaded still
+    reports that single initial file as version 1 (see README, "文件版本").
     """
     rows = list(
         session.execute(
@@ -112,9 +112,15 @@ def file_versions(session: Session, contract: Contract) -> list[dict[str, Any]]:
             continue
         if change.get("before") == change.get("after"):
             continue
+        after = change.get("after")
+        if not after:
+            # The file was cleared (``PATCH {"file_key": null}``): that is not a
+            # version, it just ends the sequence. Emitting an entry with a null
+            # key would also make ``is_current`` point at "no file".
+            continue
         entries.append(
             {
-                "file_key": change.get("after"),
+                "file_key": after,
                 "uploaded_at": to_utc_z(row.created_at),
                 "uploaded_by": row.actor_id,
             }
