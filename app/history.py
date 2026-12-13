@@ -35,6 +35,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
+from .config import MAX_INT64
 from .errors import ApiError
 from .fields import TRACKED_FIELDS, diff, to_utc_z
 from .models import Contract, CrmChangeLog
@@ -279,7 +280,16 @@ def decode_cursor(raw: str) -> int:
     if not isinstance(payload, dict):
         raise ApiError(400, "invalid_cursor", "cursor is not a valid page token")
     seq = payload.get("s")
-    if not isinstance(seq, int) or isinstance(seq, bool) or seq < 0:
+    if (
+        not isinstance(seq, int)
+        or isinstance(seq, bool)
+        or seq < 0
+        or seq > MAX_INT64
+    ):
+        # The upper bound matters for more than tidiness: a JSON integer beyond
+        # BIGINT would be accepted by ``json`` and then blow up when SQLAlchemy
+        # binds it to the ``seq`` column (OverflowError from sqlite3/psycopg),
+        # i.e. a client-controlled cursor could turn into a 500.
         raise ApiError(400, "invalid_cursor", "cursor is not a valid page token")
     return seq
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+
 from .conftest import READ, WRITE
 
 
@@ -64,6 +66,47 @@ def test_terminate_is_idempotent_by_conflict(client, h, make_contract) -> None:
     )
     assert second.status_code == 409
     assert second.json()["error"]["code"] == "already_terminated"
+
+
+def test_concurrent_terminate_records_exactly_one_transition(
+    client, h, make_contract, history
+) -> None:
+    """Eight simultaneous terminates must not append eight terminate rows.
+
+    The endpoint used to read ``status``, branch, and write; on SQLite (no
+    ``SELECT ... FOR UPDATE``) all eight callers passed the check and each wrote
+    a terminate row with its own reason, even though only one of them was the
+    real transition. The check-and-set is now one conditional UPDATE.
+    """
+    # warm the request threadpool so the barrier's requests really overlap
+    assert client.get("/healthz").status_code == 200
+
+    for round_index in range(3):
+        cid = make_contract(status="active")["id"]
+        barrier = threading.Barrier(8)
+        statuses: list[int] = []
+        lock = threading.Lock()
+
+        def worker(index: int, cid: str = cid, barrier=barrier) -> None:
+            barrier.wait()
+            response = client.post(
+                f"/api/crm/contracts/{cid}/terminate",
+                json={"terminate_reason": f"并发终止-{index}"},
+                headers=h(WRITE),
+            )
+            with lock:
+                statuses.append(response.status_code)
+
+        threads = [threading.Thread(target=worker, args=(i,)) for i in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        assert sorted(statuses) == [200] + [409] * 7, (round_index, statuses)
+        rows = [row for row in history(cid)["items"] if row["action"] == "terminate"]
+        assert len(rows) == 1, (round_index, rows)
+        assert rows[0]["reason"].startswith("并发终止-")
 
 
 def test_terminated_contract_is_immutable(client, h, make_contract) -> None:

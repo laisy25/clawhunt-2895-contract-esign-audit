@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import base64
+import json
+
 from .conftest import READ, WRITE
 
 
@@ -80,6 +83,26 @@ def test_bad_cursor_is_a_json_400(client, h, make_contract) -> None:
         payload = response.json()
         assert payload["error"]["code"] == "invalid_cursor"
         assert payload["request_id"] == response.headers["X-Request-Id"]
+
+
+def test_cursor_seq_beyond_bigint_is_a_json_400(client, h, make_contract) -> None:
+    """A cursor is client-controlled; its ``s`` must not reach the SQL bind.
+
+    ``base64('{"s": 10**40}')`` decodes to a valid Python int and used to be
+    passed straight into ``WHERE seq < :s``; sqlite3 then raised OverflowError and
+    the request ended as a 500. Any sequence outside ``[0, BIGINT]`` is a 400.
+    """
+    cid = make_contract()["id"]
+    for seq in (9_223_372_036_854_775_808, 10**40):
+        raw = base64.urlsafe_b64encode(json.dumps({"s": seq}).encode()).decode().rstrip("=")
+        assert len(raw) <= 256, "the length guard must not be what rejects it"
+        response = client.get(
+            f"/api/crm/contracts/{cid}/history",
+            params={"cursor": raw},
+            headers=h(READ),
+        )
+        assert response.status_code == 400, (seq, response.text)
+        assert response.json()["error"]["code"] == "invalid_cursor"
 
 
 def test_non_numeric_limit_is_a_json_422(client, h, make_contract) -> None:

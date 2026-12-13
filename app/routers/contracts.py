@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -195,11 +195,37 @@ def terminate_contract(
         raise ApiError(409, "already_terminated", "contract is already terminated")
 
     before = snapshot(contract)
-    terminated_at = payload.terminated_at or datetime.now(UTC)
-    contract.status = "terminated"
-    contract.terminated_at = _as_utc(terminated_at)
-    contract.terminate_reason = payload.terminate_reason
-    touch(contract)
+    terminated_at = _as_utc(payload.terminated_at or datetime.now(UTC))
+    now = datetime.now(UTC)
+
+    # Check-and-set in one statement. The read-then-write version let eight
+    # concurrent terminate calls all see ``status != terminated`` and each append
+    # its own terminate row (SQLite has no ``SELECT ... FOR UPDATE``; the ORM
+    # ``for_update`` above is only applied on PostgreSQL). The conditional UPDATE
+    # either flips the row exactly once or reports zero rows -> 409, so the
+    # terminal transition and its trail row exist at most once on every backend.
+    result = session.execute(
+        update(Contract)
+        .where(
+            Contract.id == contract.id,
+            Contract.org_id == scope.org_id,
+            Contract.status != "terminated",
+            Contract.deleted_at.is_(None),
+        )
+        .values(
+            status="terminated",
+            terminated_at=terminated_at,
+            terminate_reason=payload.terminate_reason,
+            updated_at=now,
+        )
+    )
+    if result.rowcount != 1:
+        session.rollback()
+        raise ApiError(409, "already_terminated", "contract is already terminated")
+
+    # The UPDATE bypassed the ORM identity map; reload the row before diffing so
+    # ``after`` reflects what the database actually stores.
+    session.refresh(contract)
     after = snapshot(contract)
 
     row = write_trail(

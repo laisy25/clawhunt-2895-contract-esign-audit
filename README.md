@@ -154,7 +154,7 @@ OpenAPI：`GET /docs`、`GET /openapi.json`（服务启动后）。
 }
 ```
 
-分页键是每个合同自己的单调序号 `seq`（不是时间戳），因此同毫秒写入也不会重复或漏行；`cursor` 非法、超长或含控制字符一律 400 信封。`limit` 超出区间按 `[1, 100]` 夹紧，非数字是 422 信封。
+分页键是每个合同自己的单调序号 `seq`（不是时间戳），因此同毫秒写入也不会重复或漏行；`cursor` 非法、超长、含控制字符，或 base64 内嵌的 `seq` 超出 BIGINT 范围，一律 400 信封。`limit` 超出区间按 `[1, 100]` 夹紧，非数字是 422 信封。
 
 ---
 
@@ -221,7 +221,7 @@ OpenAPI：`GET /docs`、`GET /openapi.json`（服务启动后）。
 - **PATCH 无实际变化不写留痕**（`changed=false`），避免轮询式前端制造噪音；因此同值重复 PATCH 不会新增版本。
 - **seq 由数据库分配**：每条留痕的 `seq` 用 `UPDATE crm_contract SET log_seq = log_seq + 1` 在写事务里原子领取，并由数据库返回新值，而不是先读进 Python 再插入。并发写同一合同时第二个写者会等待行/写锁、随后看到已提交的计数器，因此不会拿到重复序号，`/history` 的 keyset 分页不重不漏（SQLite 只串行化提交，不会串行化"读—改—写"）。
 - **PATCH 显式传 `null` 是 422**：`contract_no` / `amount_fen` / `status` / `esign_status` 在库里是 NOT NULL，省略字段表示"不改"，显式 `null` 按校验错误拒绝；把 `contract_no` 改成同租户已存在的编号返回 409 `contract_no_conflict`，事务整体回滚、不留痕。
-- **终止后不可改**：合同进入 `terminated` 后再 PATCH 返回 409（重复终止同样 409），保证终态留痕唯一。
+- **终止后不可改**：合同进入 `terminated` 后再 PATCH 返回 409（重复终止同样 409），保证终态留痕唯一。终止的"检查是否已终止 + 置为终止"是同一条条件 `UPDATE ... WHERE status <> 'terminated'`：并发重复终止只有一个成功，其余 409，且只写一条 terminate 留痕（该并发回归测试在 `tests/test_terminate.py`）。
 - **不做日期加法**：只做 `start_date <= end_date` 比较，因此 `0001-01-01` / `9999-12-31` 两端极值都安全。
 - **数据范围是谓词的一部分**：所有读写都把 `org_id` 放进 WHERE，而不是"查出来再过滤"。
 - 生产建议：`X-Org-Id` 由网关从登录态注入、禁止外部直连；`X-Service-Token` 仅用于电子签回调网络区。
@@ -236,7 +236,7 @@ OpenAPI：`GET /docs`、`GET /openapi.json`（服务启动后）。
 | 2. `file_key` 变更 3 次后返回 3 个版本，且只有最后一个 `is_current=true` | `tests/test_file_versions.py::test_three_file_key_changes_produce_three_versions`（另含"建单无初始文件"与"建单带初始文件"两种口径） | `len==3`、`version==[1,2,3]`、`is_current==[false,false,true]`、字段集合与规格一致 |
 | 3. 终止合同后历史中含 `status` 与 `terminate_reason` 的变化 | `tests/test_terminate.py::test_terminate_writes_status_and_reason_changes` | `changes.status=={"before":"active","after":"terminated"}`、`changes.terminate_reason.after==原因`、`changed_fields` 含两者 |
 
-另含：重复投递幂等（`test_duplicate_delivery_does_not_grow_the_trail`、`test_redelivering_an_already_ignored_event_adds_no_row`）、分页遍历不重不漏（`tests/test_history.py`）、序号由数据库原子分配（`tests/test_sequence.py`）、`record_change` 契约（`tests/test_record_change.py`）、无 500 加固矩阵（`tests/test_hardening.py`：23 组畸形输入 + header/日期/NUL/BIGINT/404/405/PATCH 显式 null/重复编号）。
+另含：重复投递幂等（`test_duplicate_delivery_does_not_grow_the_trail`、`test_redelivering_an_already_ignored_event_adds_no_row`）、分页遍历不重不漏（`tests/test_history.py`）、序号由数据库原子分配（`tests/test_sequence.py`）、并发重复终止只留一条终态记录（`tests/test_terminate.py::test_concurrent_terminate_records_exactly_one_transition`）、`record_change` 契约（`tests/test_record_change.py`）、无 500 加固矩阵（`tests/test_hardening.py`：22 组建单畸形载荷 + 4 组 PATCH 显式 null + 15 个单点用例，覆盖 header/日期/NUL/BIGINT/404/405/重复编号；`tests/test_history.py` 另覆盖游标 `seq` 超 BIGINT）。
 
 ---
 
